@@ -306,7 +306,9 @@ logistic_results_table <- function(
       "\\textless{}10\\textsuperscript{\\textminus{}%d}",
       -as.integer(ceiling(log10(pmax(x[small], 1e-16))))
     )
-    out[!is.na(x) & x < 1e-16] <- "\\textless{}10\\textsuperscript{\\textminus{}16}"
+    out[
+      !is.na(x) & x < 1e-16
+    ] <- "\\textless{}10\\textsuperscript{\\textminus{}16}"
     out[is.na(x)] <- "-"
     out
   }
@@ -372,7 +374,9 @@ quasibinomial_results_table <- function(
       model$family$family != "quasibinomial" ||
       model$family$link != "logit"
   ) {
-    stop("`model` must be a glm() with family = quasibinomial(link = \"logit\").")
+    stop(
+      "`model` must be a glm() with family = quasibinomial(link = \"logit\")."
+    )
   }
 
   # A. Row order: intercept, then each formula term; factors get their reference level first.
@@ -412,7 +416,9 @@ quasibinomial_results_table <- function(
       "\\textless{}10\\textsuperscript{\\textminus{}%d}",
       -as.integer(ceiling(log10(pmax(x[small], 1e-16))))
     )
-    out[!is.na(x) & x < 1e-16] <- "\\textless{}10\\textsuperscript{\\textminus{}16}"
+    out[
+      !is.na(x) & x < 1e-16
+    ] <- "\\textless{}10\\textsuperscript{\\textminus{}16}"
     out[is.na(x)] <- "-"
     out
   }
@@ -698,18 +704,19 @@ plot_missingness_comparison <- function(
 
 # ------ Modelling Datasets -------
 
-# We specify four model datasets:
+# We specify five model datasets:
 #         - Main Models:
-#             - Propensity
-#             - Recipient
+#             - Contributor
+#             - Candidate
 #         - Supplement S4 Models:
-#             - Propensity (district-aggregated)
-#             - Recipient  (candidate-aggregated)
+#             - Contributor (district-aggregated)
+#             - Candidate   (candidate-aggregated)
+#             - Recipient   (district-aggregated; to show that the characteristics of receiving districts is the same as those giving)
 
-# 1. Propensity
-propensity_model_data <- localized_donations_data %>%
+# 1. Contributor
+contributor_model_data <- localized_donations_data %>%
   mutate(donor_dissemination_area = as.character(donor_dissemination_area)) %>%
-  filter(is_general_election_period | political_entity != "Candidates") %>% # TODO: deal with this somewhere else later; 1179 entries only.
+  filter(is_general_election_period | political_entity != "Candidates") %>%
   mutate(
     political_party_cat = case_when(
       political_party == "Conservative Party of Canada" ~ "Conservative",
@@ -771,12 +778,12 @@ propensity_model_data <- localized_donations_data %>%
     donor_district,
     donor_dissemination_area
   )
-propensity_model_data <- propensity_model_data[
-  complete.cases(propensity_model_data),
+contributor_model_data <- contributor_model_data[
+  complete.cases(contributor_model_data),
 ]
 
-# 2. Recipient
-recipient_model_data <- candidate_model_data %>%
+# 2. Candidate
+candidate_model_data <- candidate_model_data %>%
   mutate(
     candidate_party = relevel(
       factor(candidate_party),
@@ -797,12 +804,12 @@ recipient_model_data <- candidate_model_data %>%
     median_hh_income = median_hh_income / 1000,
     total_amount = total_amount / 1000
   )
-recipient_model_data <- recipient_model_data[
-  complete.cases(recipient_model_data),
+candidate_model_data <- candidate_model_data[
+  complete.cases(candidate_model_data),
 ]
 
-# 3. Propensity (district-aggregated)
-sharebased_propensity_data <- localized_donations_data %>%
+# 3. Contributor (district-aggregated)
+sharebased_contributor_data <- localized_donations_data %>%
   group_by(donor_district) %>%
   summarise(
     n = n(),
@@ -840,8 +847,8 @@ sharebased_propensity_data <- localized_donations_data %>%
     starts_with("vismin_")
   )
 
-# 4. Recipient (candidate-aggregated)
-sharebased_recipient_data <- recipient_model_data %>%
+# 4. Candidate (candidate-aggregated)
+sharebased_candidate_data <- candidate_model_data %>%
   group_by(
     candidate_ID,
     election_year,
@@ -861,10 +868,52 @@ sharebased_recipient_data <- recipient_model_data %>%
     .groups = "drop"
   )
 if (
-  nrow(sharebased_recipient_data) ==
-    n_distinct(sharebased_recipient_data$candidate_ID)
+  nrow(sharebased_candidate_data) ==
+    n_distinct(sharebased_candidate_data$candidate_ID)
 ) {
   message("Validation Passed.")
 } else {
   stop("Validation Failed.")
 }
+
+# 5. Recipient (district-aggregated)
+sharebased_recipient_data <- localized_donations_data %>%
+  filter(!is.na(recipient_district)) %>%
+  group_by(recipient_district) %>%
+  summarise(
+    n = n(),
+    prop_ood = sum(total_amount * is_out_of_district) / sum(total_amount),
+    total_amount = sum(total_amount),
+    .groups = "drop"
+  ) %>%
+  left_join(district_to_province, by = c("recipient_district" = "name")) %>%
+  left_join(election_results, by = c("recipient_district" = "FED")) %>%
+  left_join(census_lookup_FED, by = c("recipient_district" = "FED_name")) %>%
+  mutate(
+    # `district_to_province` stores province codes; convert to full names to match `donor_province`.
+    recipient_province = names(PROVINCE_CODES)[match(
+      as.character(recipient_province),
+      PROVINCE_CODES
+    )],
+    density_per_sqkm_sqrt = sqrt(density_per_sqkm),
+    recipient_region = relevel(factor(recipient_region), ref = "Ontario"),
+    median_hh_income = median_hh_income / 1000,
+    total_amount = total_amount / 1000
+  ) %>%
+  mutate(
+    recipient_province = relevel(factor(recipient_province), ref = "Ontario")
+  ) %>%
+  select(
+    recipient_district,
+    prop_ood,
+    density_per_sqkm_sqrt,
+    total_amount,
+    recipient_province,
+    recipient_region,
+    avg_age,
+    median_hh_income,
+    postsec_prop,
+    margin_of_victory_avg,
+    n,
+    starts_with("vismin_")
+  )

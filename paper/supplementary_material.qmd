@@ -30,8 +30,6 @@ number-sections: true
 bibliography: references.bib
 ---
 
-<!-- TODO: When content is green-lit, fmake sure it renders as a nice-looking PDF. -->
-
 \newpage
 
 <!-- Supplement Structure:
@@ -42,7 +40,7 @@ bibliography: references.bib
      - Sub-Analyses:
         - S4. Share-based Regression Models      (DONE)
         - S5. Distance Simulation                (DONE)
-    - Tertiary Things:
+     - Tertiary Things:
         - S6. Main Model Alternatives            (DONE)
         - S7. Additional Data Visualizations     (DONE)
 -->
@@ -423,15 +421,15 @@ plot_missingness_comparison(
 
 # Share-based Regression Models {#sec-share-based-models}
 
-## Share-base Propensity Model {#sec-share-based-models-propensity}
+## Share-based Contributor Model {#sec-share-based-models-contributor}
 
 ```{r}
 #| warning: false
 #| message: false
 #| echo: false
-#| label: sharebased-model-propensity
+#| label: sharebased-model-contributor
 
-sharebased_propensity_model <- glm(
+sharebased_contributor_model <- glm(
   prop_ood ~
     total_amount +
     donor_region +
@@ -441,12 +439,12 @@ sharebased_propensity_model <- glm(
     vismin_total +
     margin_of_victory_avg +
     density_per_sqkm_sqrt,
-  data = sharebased_propensity_data,
+  data = sharebased_contributor_data,
   family = "quasibinomial"
 )
 ```
 
-Seeking to explain the large district-level variation in out-of-district donation rates, we fit a secondary propensity model where the outcome variable is the share of the total contributed amount sent out-of-district during our entire study period, for each district. Given that this outcome is a proportion bounded between 0 and 1, we use quasibinomial regression. This model takes into account donations sent to both district associations and candidates, following from the propensity model in the main text. However, models that only take into account one or the other showed similar results.
+Seeking to explain the large district-level variation in out-of-district donation rates, we fit a second contributor model where the outcome variable is the share of the total contributed amount sent out-of-district during our entire study period, for each district. Given that this outcome is a proportion bounded between 0 and 1, we use quasibinomial regression. This model takes into account donations sent to both district associations and candidates, following from the contributor model in the main text. However, models that only take into account one or the other showed similar results.
 
 The model is:
 
@@ -457,13 +455,13 @@ $$
 \end{aligned}
 $$
 
-where $\mu_i$ and $\phi\mu_i(1-\mu_i)$ are the mean and variance of $p_i$, the proportion of the total contributed amount that was sent out-of-district by donors in district $i$. $\phi$ represents the over- or under-dispersion of the response distribution relative to a standard binomial distribution. The other terms are the same ones as the main-text model, aggregated within each district. Results from this model (shown in @tbl-results-model-propensity) largely agreed with those from the main propensity model. A key finding from this model is that only eight demographic predictors can explain a large majority of the variation in out-of-district donation rates at the district level.
+where $\mu_i$ and $\phi\mu_i(1-\mu_i)$ are the mean and variance of $p_i$, the proportion of the total contributed amount that was sent out-of-district by donors in district $i$. $\phi$ represents the over- or under-dispersion of the response distribution relative to a standard binomial distribution. The other terms are the same ones as the main-text model, aggregated within each district. Results from this model (shown in @tbl-results-model-contributor) largely agreed with those from the main propensity model. A key finding from this model is that only eight demographic predictors can explain a large majority of the variation in out-of-district donation rates at the district level.
 
 ```{r}
 #| warning: false
 #| message: false
 #| echo: false
-#| label: tbl-results-model-propensity
+#| label: tbl-results-model-contributor
 #| tbl-cap: "Results from a quasibinomial regression model where the outcome is the out-of-district share of the sum of contributions over $200 originating from an individual district during our study period. Reference categories are included for reference and indicated with dashes. Entries are bolded when significant at the alpha = 0.05 level. Small losses (~ 1.1% of individual transactions) were incurred due to missingness in the census data."
 term_labels = c(
     "(Intercept)" = "(Intercept)",
@@ -483,20 +481,20 @@ term_labels = c(
   )
 
 quasibinomial_results_table(
-  sharebased_propensity_model,
+  sharebased_contributor_model,
   term_labels = term_labels
 )
 ```
 
-## Share-based Candidate Donations Model {#sec-share-based-models-recipient}
+## Share-based Candidate Model {#sec-share-based-models-candidate}
 
 ```{r}
 #| warning: false
 #| message: false
 #| echo: false
-#| label: sharebased-model-recipient
+#| label: sharebased-model-candidate
 
-sharebased_recipient_model <- glm(
+sharebased_candidate_model <- glm(
   share_ood ~
     candidate_party +
     candidate_ethnicity +
@@ -505,12 +503,12 @@ sharebased_recipient_model <- glm(
     candidate_incumbency +
     candidate_prior_experience +
     region,
-  data = sharebased_recipient_data,
+  data = sharebased_candidate_data,
   family = "quasibinomial"
 )
 ```
 
-We fit a second candidate donations model where the outcome variable is the share of all contributions received by a single candidate that were sent by donors in other districts. This is a direct measure of a candidate's reliance on out-of-district donors for the donor-based portion of their campaign funding (recall that campaigns are also often funded by intra-party transfers from their district associations). Given that this outcome is a proportion bounded between 0 and 1, we use quasibinomial regression.
+We fit a second candidate model where the outcome variable is the share of all contributions received by a single candidate that were sent by donors in other districts. This is a direct measure of a candidate's reliance on out-of-district donors for the donor-based portion of their campaign funding (recall that campaigns are also often funded by intra-party transfers from their district associations). Given that this outcome is a proportion bounded between 0 and 1, we use quasibinomial regression.
 
 The model is:
 
@@ -522,7 +520,7 @@ $$
 \end{aligned}
 $$
 
-where $\mu_i$ and $\phi\mu_i(1-\mu_i)$ are the mean and variance of $p_i$, the proportion of the total amount contributed to candidate $i$ that was received from out-of-district. $\phi$ represents the over- or under-dispersion of the response distribution relative to a standard binomial distribution. The other terms are the same ones as the main-text model, aggregated within each district. Results from this model (shown in @tbl-results-model-recipient) largely agreed with those from the main candidate donations model.
+where $\mu_i$ and $\phi\mu_i(1-\mu_i)$ are the mean and variance of $p_i$, the proportion of the total amount contributed to candidate $i$ that was received from out-of-district. $\phi$ represents the over- or under-dispersion of the response distribution relative to a standard binomial distribution. The other terms are the same ones as the main-text model, aggregated within each district. Results from this model (shown in @tbl-results-model-candidate) largely agreed with those from the main candidate donations model.
 
 <!-- What is the goal of this model?:
       - To establish that the only characteristic of candidates/races per se that increases OOD propensity is ethnicity. From this I can say that ethnic candidates are definitely attracting more out-of-district donors.
@@ -534,7 +532,7 @@ Even when controlling for the demographic profile of the candidate's district, t
 #| warning: false
 #| message: false
 #| echo: false
-#| label: tbl-results-model-recipient
+#| label: tbl-results-model-candidate
 #| tbl-cap: "Results from a quasibinomial regression model where the outcome is the out-of-district share of the sum of contributions over $200 received by a candidate during a general election period. Reference categories are included for reference and indicated with dashes. Entries are bolded when significant at the alpha = 0.05 level. Losses (~ 7.2% of individual transactions) were incurred due to missing candidate characteristics."
 term_labels = c(
     "(Intercept)" = "(Intercept)",
@@ -562,7 +560,7 @@ term_labels = c(
   )
 
 quasibinomial_results_table(
-  sharebased_recipient_model,
+  sharebased_candidate_model,
   term_labels = term_labels
 )
 ```
@@ -680,21 +678,21 @@ p2 <- make_distribution_plot("Candidates")
 
 # Alternative Model Specifications {#sec-alternate-model-specifications}
 
-Here we present the results of four alternative out-of-district propensity models fit to assess the robustness of our results to other, reasonable model specifications.
+Here we present the results of four alternative contributor models fit to assess the robustness of our results to other, reasonable model specifications.
 
-@tbl-results-model-propensity-EDA shows results from a propensity model with the same covariates, fit using only donations bound for district associations (i.e. excluding those received by candidates). We observe similar coefficients and overall model fit. The only major difference between this and the main model is that average age is negatively associated with out-of-district propensity, with stistical significance at the $\alpha = 0.05$ level. @tbl-results-model-propensity-candidate shows results from a propensity model with the same covariates, fit using only donations received by candidates (i.e. excluding those received by district associations). We observe similar coefficient and overall model fit. @tbl-results-model-propensity-complex shows results from a slightly more complex version of this model, that includes the election period in which the donation was received, as well as how competitive the donor's district was during that period. Both of these more specific covariates were significantly associated with out-of-district propensity, but did not affect the rough magnitudes or significances of other coefficients.
+@tbl-results-model-contributor-EDA shows results from a contributor model with the same covariates, fit using only donations bound for district associations (i.e. excluding those received by candidates). We observe similar coefficients and overall model fit. The only major difference between this and the main model is that average age is negatively associated with out-of-district propensity, with stistical significance at the $\alpha = 0.05$ level. @tbl-results-model-contributor-candidate shows results from a contributor model with the same covariates, fit using only donations received by candidates (i.e. excluding those received by district associations). We observe similar coefficient and overall model fit. @tbl-results-model-contributor-complex shows results from a slightly more complex version of this model, that includes the election period in which the donation was received, as well as how competitive the donor's district was during that period. Both of these more specific covariates were significantly associated with out-of-district propensity, but did not affect the rough magnitudes or significances of other coefficients.
 
-@tbl-results-model-propensity-disaggregated shows results from a propensity model where province and visible minority proportion were disaggregated into more specific categories. In both models, the coefficients associated with provinces each behaved similarly to their parent region. The proportion of habitants belonging to all ethnic groups available in the Census were positively associated with out-of-district donation at the individual level. However, only the proportion of South Asian, Black, and Chinese inhabitants of a district was associated with it's share of donations that were bound for other districts. Further, disaggregation greatly increased the number of coefficients used to fit the model, for marginal gains in the model's explanatory power. For example, the disaggregated district level model has over double the number of coefficients compared to the one included in the main text, for only a single percentage increase in the model's explainability.
+@tbl-results-model-contributor-disaggregated shows results from a contributor model where province and visible minority proportion were disaggregated into more specific categories. In both models, the coefficients associated with provinces each behaved similarly to their parent region. The proportion of habitants belonging to all ethnic groups available in the Census were positively associated with out-of-district donation at the individual level. However, only the proportion of South Asian, Black, and Chinese inhabitants of a district was associated with it's share of donations that were bound for other districts. Further, disaggregation greatly increased the number of coefficients used to fit the model, for marginal gains in the model's explanatory power. For example, the disaggregated district level model has over double the number of coefficients compared to the one included in the main text, for only a single percentage increase in the model's explainability.
 
 ```{r}
 #| warning: false
 #| message: false
 #| echo: false
-#| label: tbl-results-model-propensity-EDA
-#| tbl-cap: "Results from a logistic regression model where the outcome is whether or not a donation was sent out-of-district. Only donations over $200 sent to district associations from 2015 to 2024 are considered. Reference categories are included for reference and indicated with dashes. Entries are bolded when significant at the alpha = 0.05 level, using district-clustered (Cl.) standard errors. Donations with missingness (1.1% of all donations) were excluded."
+#| label: tbl-results-model-contributor-EDA
+#| tbl-cap: "Results from a logistic regression model where the outcome is whether or not a donation was sent out-of-district. Only donations over $200 sent to district associations from 2015 to 2024 are considered. Reference categories are included for reference and indicated with dashes. Entries are bolded when significant at the alpha = 0.05 level, using district-clustered (Cl.) standard errors."
 
 # Data Scoping
-individual_model_data_EDA <- propensity_model_data %>%
+individual_model_data_EDA <- contributor_model_data %>%
   filter(political_entity == "Registered associations")
 
 # Fit Model
@@ -745,11 +743,11 @@ logistic_results_table(
 #| warning: false
 #| message: false
 #| echo: false
-#| label: tbl-results-model-propensity-candidate
-#| tbl-cap: "Results from a logistic regression model where the outcome is whether or not a donation was sent out-of-district. Only donations over $200 sent to candidates during general election periods from 2015 to 2024 are considered. Reference categories are included for reference and indicated with dashes. Entries are bolded when significant at the alpha = 0.05 level, using district-clustered (Cl.) standard errors. Donations with missingness (1.1% of all donations) were excluded."
+#| label: tbl-results-model-contributor-candidate
+#| tbl-cap: "Results from a logistic regression model where the outcome is whether or not a donation was sent out-of-district. Only donations over $200 sent to candidates during general election periods from 2015 to 2024 are considered. Reference categories are included for reference and indicated with dashes. Entries are bolded when significant at the alpha = 0.05 level, using district-clustered (Cl.) standard errors."
 
 # Data Scoping
-individual_model_data_candidate <- propensity_model_data %>%
+individual_model_data_candidate <- contributor_model_data %>%
   filter(political_entity == "Candidates")
 
 # Fit Model
@@ -800,8 +798,8 @@ logistic_results_table(
 #| warning: false
 #| message: false
 #| echo: false
-#| label: tbl-results-model-propensity-complex
-#| tbl-cap: "Results from a logistic regression model where the outcome is whether or not a donation was sent out-of-district, including the general election period and that period's margin of victory as covariates. Only donations over $200 sent to candidates during general election periods from 2015 to 2024 are considered. Reference categories are included for reference and indicated with dashes. Entries are bolded when significant at the alpha = 0.05 level, using district-clustered (Cl.) standard errors. Donations with missingness (1.1% of all donations) were excluded."
+#| label: tbl-results-model-contributor-complex
+#| tbl-cap: "Results from a logistic regression model where the outcome is whether or not a donation was sent out-of-district, including the general election period and that period's margin of victory as covariates. Only donations over $200 sent to candidates during general election periods from 2015 to 2024 are considered. Reference categories are included for reference and indicated with dashes. Entries are bolded when significant at the alpha = 0.05 level, using district-clustered (Cl.) standard errors."
 
 # Data Scoping
 individual_model_data_candidate_competitive <- individual_model_data_candidate %>%
@@ -868,8 +866,8 @@ logistic_results_table(
 #| warning: false
 #| message: false
 #| echo: false
-#| label: tbl-results-model-propensity-disaggregated
-#| tbl-cap: "Results from a logistic regression model where the outcome is whether or not a donation was sent out-of-district, with region and visible minority proportion disaggregated into provinces and specific visible minority groups. All donations over $200 sent to candidates and district associations from 2015 to 2024 are considered. Reference categories are included for reference and indicated with dashes. Entries are bolded when significant at the alpha = 0.05 level, using district-clustered (Cl.) standard errors. Donations with missingness (1.1% of all donations) were excluded."
+#| label: tbl-results-model-contributor-disaggregated
+#| tbl-cap: "Results from a logistic regression model where the outcome is whether or not a donation was sent out-of-district, with region and visible minority proportion disaggregated into provinces and specific visible minority groups. All donations over $200 sent to candidates and district associations from 2015 to 2024 are considered. Reference categories are included for reference and indicated with dashes. Entries are bolded when significant at the alpha = 0.05 level, using district-clustered (Cl.) standard errors."
 
 # Fit Model
 individual_model_disaggregated <- glm(
@@ -893,7 +891,7 @@ individual_model_disaggregated <- glm(
     vismin_japanese +
     margin_of_victory_avg +
     density_per_sqkm_sqrt,
-  data = propensity_model_data,
+  data = contributor_model_data,
   family = "binomial"
 )
 
@@ -941,12 +939,16 @@ logistic_results_table(
   cluster = ~donor_district,
   term_labels = term_labels
 ) %>%
-  # This table alone is too long for one page: tighten row spacing and shrink the font (helper default is 0.85).
   theme_latex(inner = "rowsep=0pt") %>%
   style_tt(fontsize = 0.7)
 ```
 
+\clearpage
+
 # Additional Data Summaries {#sec-additional-data-summaries}
+
+<!-- Stop floats from being placed above the S7 header on this page. -->
+\suppressfloats[t]
 
 <!-- Situating Localized Donations -->
 

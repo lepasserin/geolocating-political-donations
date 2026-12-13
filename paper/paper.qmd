@@ -40,6 +40,30 @@ supp:
 ---
 
 <!--
+
+      - SMALL TODOS:
+        - ROHAN: Reviewer 1 comments fully adressed, and reviewer 2 comments (1), (2), (4) are adressed. If you could finalize their section of the review response.
+        - ROHAN: The Supplement is complete. If you could scan through and make sure that there aren't any glaring issues like formatting errors, or captions that flow off the page or whatever.
+        - ROHAN: Reviewer 2 comment (3). I think there's enough meat to answer this. Please check if you feel that when we bring this up throughout the paper it feels like we are adress in this issue?
+        - LATER: Update Intro and Abstract to fit with the major changes in Results and Discussion
+        - LATER: CJPS full styleguide. We'll do this at the end.
+
+     - TWO MAJOR TODOS:
+
+        - Main point of Reviewer 3 + Editor is that I should be discussing / showing WHY donations are occuring.
+          - DONE: Reviewer 3 suggested twice to "see if there is variation in the kinds of candidates who receive OOD donations". I'm doing this directly with my new model.
+          - DONE: Reviewer 3 suggested to "see if OOD donations flow into open districts (no incumbent reoffering) to see if these are to help challengers". I'm kind of doing this by including incumbency as a covariate in the candidate model.
+          - DONE: Reviewer 3 wants to know if certain candidates " rely less (more)" on OODs. I do this with my aggregate model in the Appendix.
+          - BENEDICT: Add this -> My findings show that margin of victory or other competitive indices, both of a receiving cadidate, or of a donor's local election are not strong predictors of OOD. So if we're interested in whether OODs are motivated by political or identity-based representation, I argue identity. This fits into the (simplified) narrative that Canadian political identity is tied to personal traits, contrasting against American's more partisan motivations - ROHAN: Rohan if you could find Canadian literature that also argues this or a similar general idea?
+        
+        - Editor's point about framing discussion to be more "Canadian".
+          - BENEDICT: To address Reviewer 2 comment (5), add this -> We found that donations are localized. This limits their potential representational effects (even if in Canada there is little evidence that donations impact representation. in a sense my findings show that there's a "second layer of defense" against representational effects). We also found that those few OODs that DO go out of province are usually between cities. Cities are more homogenous so any warping of representation towards donors would at least be towards similar pepoples (not like in US where rural communities extremely different from the urban donors see representation issues). Finally, we found that for candidates, reliance on OODs did not depend (strongly) on partisan things (party, incumbancy, competitiveness), it was driven by personal characteristics. Candidates that rely on OODs more are those that are more likely to warp their representation. So at least even if their decisions are biased towards their donors, they are just representing more than their locality, but a whole culture. If healthy democracy means that MPs are a representative sample of the citizens in a diversity of ways, then these 3 findings support that yes Canada is a healthy democracy. 
+          - ROHAN: Could find lit to support this argument, or lmk if it's a compelling conteribution to understanding the health of Canadian democracy?
+          - Refine/add research directions that synergise nicely with existing "Canadian" research directions.
+          - Need to cut down on direct comparisons between US and Canada. We should be treating the US as a point of reference (because there's no where else with OOD research), not as an equal subject of study, if that makes sense. 
+-->
+
+<!--
 CRediT Contributions:
 
 Conceptualization:            Benedict Cummins-Mburu, Rohan Alexander
@@ -133,7 +157,7 @@ Related studies suggest that Canadian donors are more likely to donate to candid
 
 # Data and Methods {#sec-data}
 
-## Overview of Data Acquisition and Processing {#sec-data-overview}
+## Data Overview {#sec-data-overview}
 
 <!-- Overview of primary dataset in full -->
 The data used in this paper was originally sourced from the Elections Canada Open Data on Contributions datasets [@canada_open_2025]. Since 2004, the *Canada Elections Act* has required that all individual contributions to federal political entities[^contributions-disclaimer] valued at over \$20 be recorded by the recipient, shared with the government, and made publicly accessible [@canada_understanding_2026]. In addition, donors whose cumulative sum of contributions exceeds \$200 are required to disclose their full name and address, including their postal code. For all contributions, Elections Canada also records the receiving political entity's name, district affiliation (if applicable), party (if applicable), type (e.g. national party, candidate, etc.), and the date the contribution was received. The primary dataset used in this study is a pre-processed version of Elections Canada's, made available to us by the Investigative Journalism Foundation. Their cleaning process is described in Supplement {{< meta supp.pipeline >}}.
@@ -157,7 +181,7 @@ Postal codes were also used to situate donors within census dissemination areas 
 
 <!-- Candidate/competitiveness information + Data statement -->
 Finally, we obtained data on election outcomes and candidate traits for each race in the 42nd, 43rd, and 44th general elections. Election outcomes (in particular, margins of victory) were used as proxies for race competitiveness, and were sourced from Open Government Canada [@canada_open_government_2026]. Candidate traits such as gender, ethnicity, LGBTQ2S+ status, and incumbency were sourced from @baisley_dataset_2026. We discuss how these data are used in further sections. A detailed walkthrough of the full data pipeline, from the files available for download on Canadian government websites to the core datasets used for analysis can be found in Supplement {{< meta supp.pipeline >}}. and Supplement {{< meta supp.supplement-data >}}. All data cleaning, validation, visualization, and analysis was conducted using the R statistical software [@r_citation].
-<!-- TODO: MAKE SURE TO UPDATE THE REVIEW RESPONSE WITH THE CHANGES I MADE HERE. -->
+<!-- TODO: REVIEW RESPONSE: I ADDED A PARAGRAPH INTRODUCING THE NEW DATASET WE ARE USING. -->
 
 ## Data Summaries {#sec-data-summaries}
 
@@ -477,7 +501,8 @@ p1 / p2
 
 ### Spatial Reach of Out-of-district Donations {#sec-data-summaries-ood-network}
 
-<!-- TODO: UPDATE THE REVIEW RESPONSE SAYING I MADE THESE CHANGES HERE. ALSO STATE THAT TALK OF "TRAVEL" WAS CUT DOWN FROM RESULTS SECTION AS WELL.  -->
+<!-- REVIEW RESPONSE: I LIGHTLY REWROTE THIS SECTION IN LINE WITH REVIEWER 2'S SUGGESTIONS. TALK OF DONATIONS "TRAVELLING" WAS ALSO CUT FROM THE RESULTS AND DISCUSSION. -->
+<!-- REVIEW RESPONSE: LINETYPES WERE ADDED TO THE FIGURE IN THIS SECTION. -->
 Our final set of data summaries focus on the out-of-district donations themselves, examining their "reach". @tbl-data-summaries-ood-neighbours shows the proportion of out-of-district contributions bound for neighbouring districts, and districts in other provinces or territories. For both candidates and EDAs, around 40% of out-of-district donations are sent to adjacent districts, and only around 12% are sent to other provinces. Overall, out-of-district donations are received in districts closer to home for candidate-bound donations, echoing findings from @tbl-data-summaries-ood-rate-overall. For the interested reader, we provide a visualization of inter-provincial donation networks in Supplement {{< meta supp.extra-viz >}}.
 
 A more granular picture of how far typical out-of-district donations reach is shown in @fig-ood-distance-distribution, illustrating the distribution of donor--recipient distances[^distance-calculation]. Most out-of-district donations are  received in districts about a far away from the donor as the average distance between two metropolitan districts (green vertical line). Out-of-district donations that are sent farther than this are relatively uncommon, and become extremely rare past 1000km. Two exceptions are donations with donor--recipient distances of around 2700 and 3400 kilometres. These observations correspond primarily to donations between Toronto and Calgary, and between Toronto and Vancouver respectively. Taken together, these summaries suggest that out-of-district donations are largely regionalized, and, for the most part, contained within their province of origin. The few donations sent beyond the donor's provincial boundary mainly consist of donations between large metropolitan centres.
@@ -549,24 +574,26 @@ localized_donations_data_distances %>%
 
 ## Regression Models {#sec-model}
 <!-- Models:
-      - Propensity Model      UOA: Pr(OOD)    ANSWERS: where are donations coming from?       
-      - Candidate Model       UOA: n_OOD      ANSWERS: which types of candidates are receiving them?
+      - Contributor Model      UOA: Pr(OOD)      ANSWERS: where are donations coming from?       
+      - Candidate Model        UOA: Pr(OOD)      ANSWERS: which types of candidates are receiving/rely on them?
 -->
 
-<!-- TODO: add in future research: "do more research into the motivations of EDA donations (becuuse I only modelled candidate recipients), and EDAs in general." -->
-<!-- TODO: I don't like the titles of #sec-model. Think of better ones. -->
+<!-- TODO: add in future research: "do more research into the motivations of EDA donations (because I only modelled candidate recipients), and EDAs in general." -->
 
-### Modelling Out-of-District Propensity {#sec-model-propensity}
+<!-- REVIEW RESPONSE: IN THE LOGISTIC REGRESSION MODELS, REPORTED CLUSTERED STANDARD ERRORS TO ACCOUNT FOR AUTOCORRELATION THAT WE HADN'T DETECTED BEFORE. REGRESSION SUMMARY TABLES WERE UPDATED THROUGHOUT IN LINE WITH THIS DECISION.  -->
+<!-- REVIEW RESPONSE: THE MAIN THING WE DID TO ADRESS REVIEWER 3'S COMMENTS WAS TO ADD THE CANDIDATE MODEL DESCRIBING THE CHARACTERISTICS OF CANDIDATES THAT TENDED TO RECEIVE MORE OUT OF DISTRICT DONATIONS. -->
+<!-- REVIEW RESPONSE: UPON REVISION, WE FELT THAT "PROPENSITY" WAS A POTENTIALLY MISLEADING/UNCLEAR MODEL NAME. WE NAME OUT MODELS THE "CONTRIBUTOR" AND THE "CANDIDATE" MODELS, WHICH ARE MORE SIMPLE. -->
+<!-- REVIEW RESPONSE: THE DISTRICT-LEVEL MODEL WAS MOVED TO THE SUPPLEMENT TO MAKE SPACE FOR THE NEW MODEL. THIS HELPED CUT DOWN ON REPETITIVE SECTIONS IN THE RESULTS, AND THE CLUSTERED STANDARD ERRORS RESOLVED ANY MAJOR DISCREPANCIES BETWEEN MODEL RESULTS ANYWAYS. THEY REMAIN A GOOD SANITY CHECK. -->
 
-<!-- TODO: BIG DECISION TO STATE IN THE REVIEW RESPONSE: THE DISTRICT-LEVEL MODEL WAS MOVED TO THE SUPPLEMENT. THIS WAS DONE TO MAKE ROOM FOR THE CANDIDATE-FOCUSED MODEL. WE FEEL THAT THE READER IS NOT IMPACTED AS THE RESULTS LARGELY AGREED WITH THE INDIVIDUAL MODEL, AND THEY ARE BOTH GETTING AT THE IDEA OF PROPENSITY. WHAT THE SECOND MODEL BROUGHT SUBSTANTIALLY WAS  --> 
+### Contributor Model {#sec-model-contributor}
 
 ```{r}
 #| warning: false
 #| message: false
 #| echo: false
-#| label: propensity-model
+#| label: contributor-model
 
-propensity_model <- glm(
+contributor_model <- glm(
   is_out_of_district ~
     political_entity +
     political_party_cat +
@@ -578,7 +605,7 @@ propensity_model <- glm(
     vismin_total +
     margin_of_victory_avg +
     density_per_sqkm_sqrt,
-  data = propensity_model_data,
+  data = contributor_model_data,
   family = "binomial"
 )
 ```
@@ -615,15 +642,15 @@ where:
 - $\text{Density}_i$ is the square root of the population density of the donor's dissemination area.
 - $\text{VictoryMargin}_i$ is the difference between the percentage of votes received by the winning and runner-up candidates, averaged across all three general elections in the donor's home district.
 
-### Modelling Out-of-District Pull {#sec-model-recipient}
+### Candidate Model {#sec-model-candidate}
 
 ```{r}
 #| warning: false
 #| message: false
 #| echo: false
-#| label: recipient-model
+#| label: candidate-model
 
-recipient_model <- glm(
+candidate_model <- glm(
   is_out_of_district ~
     candidate_party +
     candidate_incumbency +
@@ -633,7 +660,7 @@ recipient_model <- glm(
     candidate_out_LGBTQ2S +
     margin_of_victory +
     region,
-  data = recipient_model_data,
+  data = candidate_model_data,
   family = "binomial"
 )
 ```
@@ -668,10 +695,10 @@ where $p_i$, $\text{Party}_{ij}$ are the same as the previous model and:
 
 # Results {#sec-results}
 
-Here we present the results from our fitted regression models. We note that many of our key findings are best understood as data summaries and visualizations, which are presented in @sec-data-summaries. @sec-data-summaries-situation provides context for how the localized contributions considered in our study fit into the broader scope of financial contributions in general. @sec-data-summaries-ood-rate provides spatio-temporal summaries of out-of-district propensity (which were used to inform the models discussed here). @sec-data-summaries-ood-network briefly characterizes the spatial reach of out-of-district donations. Both summary-based and model-based findings are discussed together in @sec-discussion.
+Here we present the results of two fitted regression models the first introduced (which we refer to as the "contributor" model), and a second one (which we refer to as the "candidate model"). We note that many of our key findings are best understood as data summaries and visualizations, which are presented in @sec-data-summaries. @sec-data-summaries-situation provides context for how the localized contributions considered in our study fit into the broader scope of financial contributions in general. @sec-data-summaries-ood-rate provides spatio-temporal summaries of out-of-district propensity (which were used to inform the models discussed here). @sec-data-summaries-ood-network briefly characterizes the spatial reach of out-of-district donations. Both summary-based and model-based findings are discussed together in @sec-discussion.
 
 <!-- Explaining how the models should be interpreted. -->
-Results from both models are reported in @tbl-results-model-propensity and @tbl-results-model-recipient, and their fitted coefficients are shown graphically in @fig-coef-visualization-propensity and @fig-coef-visualization-recipient. For both models, exponentiating the coefficients yields a more interpretable value, the odds ratio. An odds ratio above one for a categorical variable (e.g. recipient belonging to the Liberal Party) indicates that, holding all else constant, donations of that category have increased odds of being out-of-district, relative to the baseline category (e.g. recipient belonging to the Conservative party). Odds ratios less than one and continuous variables (e.g. median household income) are interpreted accordingly.
+Results from both models are reported in @tbl-results-model-contributor and @tbl-results-model-candidate, and their fitted coefficients are shown graphically in @fig-coef-visualization-contributor and @fig-coef-visualization-candidate. For both models, exponentiating the coefficients yields a more interpretable value, the odds ratio. An odds ratio above one for a categorical variable (e.g. recipient belonging to the Liberal Party) indicates that, holding all else constant, donations of that category have increased odds of being out-of-district, relative to the baseline category (e.g. recipient belonging to the Conservative party). Odds ratios less than one and continuous variables (e.g. median household income) are interpreted accordingly.
 
 <!-- Propensity model results. -->
 Focusing on the first model, donations over \$200 are less likely to be sent out-of-district when they are bound for candidates instead of district associations (EDAs). Out-of-district propensity is higher when the donation is addressed to a Liberal instead of a Conservative recipient, however differences between Conservative and N.D.P recipients were insignificant. Larger donations were more likely to leave the district compared to smaller ones, helping to explain why amount-weighted proportions in our data summaries were consistently larger than count-based proportions. The average margin of victory (taken to be a measure of district non-competitiveness) was, expectedly, positively associated with out-of-district propensity. Donations originating from all regions were less likely to be be sent out-of-district compared to Ontario, with the exception of Quebec, whose donors have nearly 1.5 times the odds to donate out-of-district, holding all else constant. Donors originating in the Territories were especially unlikely to donate outside their district, with nearly one-eighth the baseline Ontario odds. Turning to the donor's socio-demographic environment, higher population densities, post-secondary education rates, median household incomes, and visible minority proportions[^brampton-removal] all favoured out-of-district donation. However, the average age did not significantly impact out-of-district chances in the presence of other socio-demographic variables. When ethnicities were disaggregated, the positive effect of the visible minority proportion was observed for all minority ethnic groups recorded in the Census (Supplement {{< meta supp.alt-models >}}).
@@ -691,7 +718,7 @@ The eight variables used in our district-level model were able to explain a larg
 #| warning: false
 #| message: false
 #| echo: false
-#| label: tbl-results-model-propensity
+#| label: tbl-results-model-contributor
 #| tbl-cap: "Results from a logistic regression model where the outcome is whether or not a donation was sent out-of-district. All donations over $200 sent to candidates and district associations from 2015 to 2024 are considered. Reference categories are included for reference and indicated with dashes. Entries are bolded when significant at the alpha = 0.05 level, using district-clustered (Cl.) standard errors. 1.1% of donations were excluded due to missingness."
 
 term_labels = c(
@@ -718,7 +745,7 @@ term_labels = c(
   )
 
 logistic_results_table(
-  propensity_model,
+  contributor_model,
   cluster = ~donor_district,
   term_labels = term_labels
 )
@@ -728,7 +755,7 @@ logistic_results_table(
 #| warning: false
 #| message: false
 #| echo: false
-#| label: tbl-results-model-recipient
+#| label: tbl-results-model-candidate
 #| tbl-cap: "Results from a logistic regression model where the outcome is whether or not a donation received by a candidate was sent from out-of-district. All donations sent to candidates during the 2015, 2019, and 2021 election periods are considered. Reference categories are included for reference, and indicated with dashes. Entries are bolded when significant at the alpha = 0.05 level, using district-clustered (Cl.) standard errors. 7.2% of candidate-bound donations were exluded included due to missingness."
 
 term_labels = c(
@@ -758,7 +785,7 @@ term_labels = c(
   )
 
 logistic_results_table(
-  recipient_model,
+  candidate_model,
   cluster = ~recipient_district,
   term_labels = term_labels
 )
@@ -768,13 +795,13 @@ logistic_results_table(
 #| warning: false
 #| message: false
 #| echo: false
-#| label: fig-coef-visualization-propensity
+#| label: fig-coef-visualization-contributor
 #| fig-cap: 'Coefficient estimates and 95% confidence intervals from a logistic regression model where the outcome is whether or not a donation was sent out-of-district. Confidence intervals and significance are based on standard errors clustered by district. Coefficients are coloured grey if they are insignificant at alpha = 0.05, red if they are significant with a negative effect, and green if they are significant with a positive effect. The reference entity is the district association, the reference party is the Conservative Party, and the reference region is Ontario.'
 #| fig-height: 3.5
 
 coef_whisker_plot(
-  propensity_model,
-  vcov = sandwich::vcovCL(propensity_model, cluster = ~donor_district, type = "HC1"),
+  contributor_model,
+  vcov = sandwich::vcovCL(contributor_model, cluster = ~donor_district, type = "HC1"),
   term_labels = c(
     "political_entityCandidates" = "Candidate",
     "political_party_catLiberal" = "Liberal",
@@ -800,13 +827,13 @@ coef_whisker_plot(
 #| warning: false
 #| message: false
 #| echo: false
-#| label: fig-coef-visualization-recipient
+#| label: fig-coef-visualization-candidate
 #| fig-cap: 'Coefficient estimates and 95% confidence intervals from a logistic regression model where the outcome is whether or not a donation received by a candidate was sent from out-of-district. Confidence intervals and significance are based on standard errors clustered by district. Coefficients are coloured grey if they are insignificant at alpha = 0.05, red if they are significant with a negative effect, and green if they are significant with a positive effect. The reference party is the Conservative Party, and the reference region is Ontario. Reference categories for candidate characteristics are non-incumbent, no prior elected experience, white, man, and not out as LGBTQ2S+.'
 #| fig-height: 3.5
 
 coef_whisker_plot(
-  recipient_model,
-  vcov = sandwich::vcovCL(recipient_model, cluster = ~recipient_district, type = "HC1"),
+  candidate_model,
+  vcov = sandwich::vcovCL(candidate_model, cluster = ~recipient_district, type = "HC1"),
   term_labels = c(
     "candidate_partyBloc Québécois" = "Bloc Québécois",
     "candidate_partyGreen Party of Canada" = "Green",
