@@ -785,9 +785,16 @@ contributor_model_data <- contributor_model_data[
 # 2. Candidate
 candidate_model_data <- candidate_model_data %>%
   mutate(
+    # Collapse parties to match `political_party_cat` in the contributor model.
+    candidate_party = case_when(
+      candidate_party == "Conservative Party of Canada" ~ "Conservative",
+      candidate_party == "Liberal Party of Canada" ~ "Liberal",
+      candidate_party == "New Democratic Party" ~ "N.D.P",
+      TRUE ~ "Other"
+    ),
     candidate_party = relevel(
       factor(candidate_party),
-      ref = "Conservative Party of Canada"
+      ref = "Conservative"
     ),
     candidate_incumbency = relevel(
       factor(candidate_incumbency),
