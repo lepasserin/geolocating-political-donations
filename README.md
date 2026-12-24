@@ -72,3 +72,26 @@ These scripts should have created the following datasets:
 - `data/cached_data/localized_donations_data_neighbours.parquet`
 
 Once these additional datasets have been added, `paper.qmd` may be run (the file with most of our analyses), as well as any other script present in the repository, and all of our results will be reproduced.
+
+
+<!--
+
+      - SMALL TODOS:
+        - ROHAN: Reviewer 1 comments fully adressed, and reviewer 2 comments (1), (2), (4) are adressed. If you could finalize their section of the review response.
+        - ROHAN: The Supplement is complete. If you could scan through and make sure that there aren't any glaring issues like formatting errors, or captions that flow off the page or whatever.
+        - ROHAN: Reviewer 2 comment (3). I think there's enough meat to answer this. Please check if you feel that when we bring this up throughout the paper it feels like we are adress in this issue?
+        - LATER: Update Intro and Abstract to fit with the major changes in Results and Discussion (see below).
+        - LATER: CJPS full styleguide. We'll do this at the end.
+
+     - TWO MAJOR TODOS:
+
+        - Main point of Reviewer 3 + Editor is that I should be discussing / showing WHY donations are occuring.
+          - DONE: Reviewer 3 suggested twice to "see if there is variation in the kinds of candidates who receive OOD donations". I'm doing this directly with my new model.
+          - DONE: Reviewer 3 suggested to "see if OOD donations flow into open districts (no incumbent reoffering) to see if these are to help challengers". I'm kind of doing this by including incumbency as a covariate in the candidate model.
+          - DONE: Reviewer 3 wants to know if certain candidates " rely less (more)" on OODs. I do this with my aggregate model in the Appendix.
+          - BENEDICT: Add this -> My findings show that margin of victory or other competitive indices, both of a receiving cadidate, or of a donor's local election are not strong predictors of OOD. So if we're interested in whether OODs are motivated by political or identity-based representation, I argue identity. This fits into the (simplified) narrative that Canadian political identity is tied to personal traits, contrasting against American's more partisan motivations 
+        
+        - Editor's point about framing discussion to be more "Canadian".
+          - BENEDICT: To address Reviewer 2 comment (5), add this -> We found that donations are localized. This limits their potential representational effects (even if in Canada there is little evidence that donations impact representation. in a sense my findings show that there's a "second layer of defense" against representational effects). We also found that those few OODs that DO go out of province are usually between cities. Cities are more homogenous so any warping of representation towards donors would at least be towards similar pepoples (not like in US where rural communities extremely different from the urban donors see representation issues). Finally, we found that for candidates, reliance on OODs did not depend (strongly) on partisan things (party, incumbancy, competitiveness), it was driven by personal characteristics. Candidates that rely on OODs more are those that are more likely to warp their representation. So at least even if their decisions are biased towards their donors, they are just representing more than their locality, but a whole culture. If healthy democracy means that MPs are a representative sample of the citizens in a diversity of ways, then these 3 findings support that yes Canada is a healthy democracy. 
+          - BENEDICT: Cut down on direct comparisons between the U.S. and Canada. Where comparisons were necessary, the U.S. was de-emphasized in the structure of the paragraph.
+-->

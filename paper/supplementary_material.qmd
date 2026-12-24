@@ -501,8 +501,7 @@ sharebased_candidate_model <- glm(
     candidate_gender +
     candidate_out_LGBTQ2S +
     candidate_incumbency +
-    candidate_prior_experience +
-    region,
+    candidate_prior_experience,
   data = sharebased_candidate_data,
   family = "quasibinomial"
 )
@@ -515,12 +514,11 @@ The model is:
 $$
 \begin{aligned}
 \operatorname{logit}(\mu_i) &= \beta_0 + \sum_{j=1}^{4} \beta_j \text{Party}_{ji} + \beta_5 \text{Incumbency}_i + \beta_6 \text{Experience}_i  \\
-&\quad + \beta_7 \text{Ethnicity}_i + \beta_8 \text{Gender}_i + \beta_9 \text{LGBTQ2S}_i \\
-&\quad + \beta_{10} \text{VictoryMargin}_i + \sum_{j=11}^{15} \beta_j \text{Region}_{ki}
+&\quad + \beta_7 \text{Ethnicity}_i + \beta_8 \text{Gender}_i + \beta_9 \text{LGBTQ2S}_i + \beta_{10} \text{VictoryMargin}_i
 \end{aligned}
 $$
 
-where $\mu_i$ and $\phi\mu_i(1-\mu_i)$ are the mean and variance of $p_i$, the proportion of the total amount contributed to candidate $i$ that was received from out-of-district. $\phi$ represents the over- or under-dispersion of the response distribution relative to a standard binomial distribution. The other terms are the same ones as the main-text model, aggregated within each district. Results from this model (shown in @tbl-results-model-candidate) largely agreed with those from the main candidate donations model.
+where $\mu_i$ and $\phi\mu_i(1-\mu_i)$ are the mean and variance of $p_i$, the proportion of the total amount contributed to candidate $i$ that was received from out-of-district. $\phi$ represents the over- or under-dispersion of the response distribution relative to a standard binomial distribution. The other terms are the same ones as the main-text model, aggregated within each district. Results from this model (shown in @tbl-results-model-candidate) largely agree with those from the main candidate donations model.
 
 ```{r}
 #| warning: false
@@ -543,13 +541,7 @@ term_labels = c(
     "candidate_incumbencyNot an incumbent" = "Not an Incumbent",
     "candidate_incumbencyIncumbent" = "Incumbent",
     "candidate_prior_experienceNo elected experience at other levels" = "No Prior Experience",
-    "candidate_prior_experiencePreviously elected provincially/municipally" = "Prior Experience",
-    "regionOntario" = "Ontario",
-    "regionAtlantic Canada" = "Atlantic Canada",
-    "regionBritish Columbia" = "British Columbia",
-    "regionPrairies" = "Prairies",
-    "regionQuebec" = "Quebec",
-    "regionTerritories" = "Territories"
+    "candidate_prior_experiencePreviously elected provincially/municipally" = "Prior Experience"
   )
 
 quasibinomial_results_table(
