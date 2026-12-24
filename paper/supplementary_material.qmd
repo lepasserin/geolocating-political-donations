@@ -663,13 +663,15 @@ p2 <- make_distribution_plot("Candidates")
 
 # Alternative Model Specifications {#sec-alternate-model-specifications}
 
-Here we present the results of four alternative contributor models and one alternative candidate model, fit to assess the robustness of our results to other, reasonable model specifications.
+Here we present the results of four alternative contributor models and two alternative candidate models, fit to assess the robustness of our results to other model specifications.
 
 @tbl-results-model-contributor-EDA shows results from a contributor model with the same covariates, fit using only donations bound for district associations (i.e. excluding those received by candidates). We observe similar coefficients and overall model fit. The only major difference between this and the main model is that average age is negatively associated with out-of-district propensity, with stistical significance at the $\alpha = 0.05$ level. @tbl-results-model-contributor-candidate shows results from a contributor model with the same covariates, fit using only donations received by candidates (i.e. excluding those received by district associations). We observe similar coefficient and overall model fit. @tbl-results-model-contributor-complex shows results from a slightly more complex version of this model, that includes the election period in which the donation was received, as well as how competitive the donor's district was during that period. Both of these more specific covariates were significantly associated with out-of-district propensity, but did not affect the rough magnitudes or significances of other coefficients.
 
 @tbl-results-model-contributor-disaggregated shows results from a contributor model where province and visible minority proportion were disaggregated into more specific categories. In both models, the coefficients associated with provinces each behaved similarly to their parent region. The proportion of habitants belonging to all ethnic groups available in the Census were positively associated with out-of-district donation at the individual level. However, only the proportion of South Asian, Black, and Chinese inhabitants of a district was associated with it's share of donations that were bound for other districts. Further, disaggregation greatly increased the number of coefficients used to fit the model, for marginal gains in the model's explanatory power. For example, the disaggregated district level model has over double the number of coefficients compared to the one included in the main text, for only a single percentage increase in the model's explainability.
 
-@tbl-results-model-candidate-environment shows results from a contributor model where we include socio-demographic characteristics of each candidates' district alsongside their personal and political characteristics. The results are substantively unchanged: candidate ethnicity remains the only covariate associated with the odds of out-of-district donation. However, it's effect is smaller (the odds ratio for non-white vs. white candidates is around 1.6 in this model, down from around 3.9 in the main model). This suggests that part of the candidate ethnicity effect in the main model could also be explained by the visible minority share of candidates' districts.
+@tbl-results-model-candidate-environment shows results from a candidate model where we include socio-demographic characteristics of each candidates' district alsongside their personal and political characteristics. The results are substantively unchanged: candidate ethnicity remains the only covariate associated with the odds of out-of-district donation. However, it's effect is smaller (the odds ratio for non-white vs. white candidates is around 1.6 in this model, down from around 3.9 in the main model). This suggests that part of the candidate ethnicity effect in the main model could also be explained by the visible minority share of candidates' districts.
+
+@tbl-results-model-candidate-negbin shows results from a model where the outcome is the number of donations received by a given candidate. The covariates are the same set of traits used in the candidate model. 
 
 ```{r}
 #| warning: false
@@ -994,6 +996,187 @@ logistic_results_table(
 ) %>%
   theme_latex(inner = "rowsep=0pt") %>%
   style_tt(fontsize = 0.8)
+```
+
+```{r}
+#| warning: false
+#| message: false
+#| echo: false
+#| label: tbl-results-model-candidate-negbin
+#| tbl-cap: "Results from a negative binomial regression model where the outcome is the number of contributions over $200 received by a candidate during a general election period. Exponenting coefficients gives incidence rate ratios. These can be interpreted as the ratio between the expected donation counts of candidates with a given trait and candidates with that trait's baseline, all else equal. Reference categories are included for reference and indicated with dashes. Entries are bolded when significant at the alpha = 0.05 level, using district-clustered (Cl.) standard errors. Losses (~ 7.2% of individual transactions) were incurred due to missing candidate characteristics."
+
+# Data Scoping (one row per candidate per election)
+candidate_count_data <- candidate_model_data %>%
+  group_by(
+    candidate_ID,
+    election_year,
+    recipient_district,
+    candidate_party,
+    candidate_incumbency,
+    candidate_prior_experience,
+    candidate_ethnicity,
+    candidate_gender,
+    candidate_out_LGBTQ2S,
+    margin_of_victory
+  ) %>%
+  summarise(n_donations = n(), .groups = "drop")
+
+# Fit Model
+candidate_model_negbin <- MASS::glm.nb(
+  n_donations ~
+    candidate_party +
+    candidate_incumbency +
+    candidate_prior_experience +
+    candidate_ethnicity +
+    candidate_gender +
+    candidate_out_LGBTQ2S +
+    margin_of_victory,
+  data = candidate_count_data
+)
+
+# Results Table (negative binomial, with clustered SEs)
+negbin_results_table <- function(
+  model,
+  cluster,
+  term_labels = NULL
+) {
+  if (!inherits(model, "negbin")) {
+    stop("`model` must be fit with MASS::glm.nb().")
+  }
+
+  # A. Row order: intercept, then each formula term; factors get their reference level first.
+  coef_names <- names(coef(model))
+  coef_assign <- attr(model.matrix(model), "assign")
+  formula_terms <- attr(terms(model), "term.labels")
+  rows <- intersect("(Intercept)", coef_names)
+  for (k in seq_along(formula_terms)) {
+    term <- formula_terms[k]
+    if (term %in% names(model$xlevels)) {
+      rows <- c(rows, paste0(term, model$xlevels[[term]][1]))
+    }
+    rows <- c(rows, coef_names[coef_assign == k])
+  }
+
+  # B. Unclustered and clustered inference (NA for reference levels).
+  pick <- function(ct, col) {
+    out <- setNames(rep(NA_real_, length(rows)), rows)
+    hit <- intersect(rows, rownames(ct))
+    out[hit] <- ct[hit, col]
+    out
+  }
+  ct <- lmtest::coeftest(model)
+  ct_cl <- lmtest::coeftest(
+    model,
+    vcov = sandwich::vcovCL(model, cluster = cluster, type = "HC1")
+  )
+  est <- pick(ct, "Estimate")
+  se <- pick(ct, "Std. Error")
+  p <- pick(ct, "Pr(>|z|)")
+  se_cl <- pick(ct_cl, "Std. Error")
+  p_cl <- pick(ct_cl, "Pr(>|z|)")
+  irr <- exp(est) # Incidence rate ratios, with delta-method SEs.
+
+  # C. Assemble.
+  fmt_num <- function(x) ifelse(is.na(x), "-", sprintf("%.3f", x))
+  # p-values: 3 decimals if >= 0.001, else their order of magnitude (<10^k), capped at <10^-16.
+  fmt_p <- function(x) {
+    out <- sprintf("%.3f", x)
+    small <- !is.na(x) & x < 0.001
+    # Text-mode superscripts (not math mode) so that bolding applies to these entries too.
+    out[small] <- sprintf(
+      "\\textless{}10\\textsuperscript{\\textminus{}%d}",
+      -as.integer(ceiling(log10(pmax(x[small], 1e-16))))
+    )
+    out[
+      !is.na(x) & x < 1e-16
+    ] <- "\\textless{}10\\textsuperscript{\\textminus{}16}"
+    out[is.na(x)] <- "-"
+    out
+  }
+  labels <- if (is.null(term_labels)) {
+    rows
+  } else {
+    ifelse(is.na(term_labels[rows]), rows, term_labels[rows])
+  }
+  results <- tibble(
+    " " = unname(labels),
+    "Est." = fmt_num(est),
+    "S.E." = fmt_num(se),
+    "Cl. S.E." = fmt_num(se_cl),
+    "Est." = fmt_num(irr),
+    "S.E." = fmt_num(irr * se),
+    "Cl. S.E." = fmt_num(irr * se_cl),
+    "p" = fmt_p(p),
+    "Cl. p" = fmt_p(p_cl),
+    .name_repair = "minimal" # Allow repeated column names across the Coefficient / IRR sections.
+  )
+  sig_rows <- which(!is.na(p_cl) & p_cl < 0.05)
+
+  # D. Footer: fit statistics, including the estimated dispersion parameter theta.
+  fmt_big <- function(x, digits = 1) {
+    formatC(x, format = "f", digits = digits, big.mark = ",")
+  }
+  footer <- paste0(
+    "Num.Obs. = ",
+    fmt_big(nobs(model), 0),
+    "; Theta = ",
+    fmt_big(model$theta, 3),
+    " (S.E. = ",
+    fmt_big(model$SE.theta, 3),
+    "); Log.Lik. = ",
+    fmt_big(as.numeric(logLik(model))),
+    "; Null Deviance = ",
+    fmt_big(model$null.deviance),
+    "; Residual Deviance = ",
+    fmt_big(model$deviance),
+    "; Residual df = ",
+    fmt_big(model$df.residual, 0),
+    "."
+  )
+
+  table <- tt(results, notes = footer) %>%
+    group_tt(
+      j = list(
+        "Coefficient" = 2:4,
+        "Incidence Rate Ratio" = 5:7,
+        "Significance" = 8:9
+      )
+    ) %>%
+    style_tt(j = 1, align = "l") %>%
+    style_tt(j = 2:9, align = "c") %>%
+    style_tt(i = 0:nrow(results), fontsize = 0.85) %>%
+    style_tt(i = "notes", fontsize = 0.7) %>%
+    style_tt(i = -1:0, bold = TRUE)
+  if (length(sig_rows) > 0) {
+    table <- style_tt(table, i = sig_rows, j = 2:9, bold = TRUE)
+  }
+  table
+}
+
+# Display Results
+term_labels = c(
+    "(Intercept)" = "(Intercept)",
+    "candidate_partyConservative" = "Conservative",
+    "candidate_partyLiberal" = "Liberal",
+    "candidate_partyN.D.P" = "N.D.P",
+    "candidate_partyOther" = "Other",
+    "candidate_incumbencyNot an incumbent" = "Not an Incumbent",
+    "candidate_incumbencyIncumbent" = "Incumbent",
+    "candidate_prior_experienceNo elected experience at other levels" = "No Prior Experience",
+    "candidate_prior_experiencePreviously elected provincially/municipally" = "Prior Experience",
+    "candidate_ethnicityWhite" = "White",
+    "candidate_ethnicityNon-White" = "Non-White",
+    "candidate_genderMan" = "Man",
+    "candidate_genderNon-Man" = "Non-Man",
+    "candidate_out_LGBTQ2SNot out as LGBTQ2S+" = "Not Out as LGBTQ2S+",
+    "candidate_out_LGBTQ2SOut as LGBTQ2S+" = "Out as LGBTQ2S+",
+    "margin_of_victory" = "Margin of Victory"
+  )
+negbin_results_table(
+  candidate_model_negbin,
+  cluster = ~recipient_district,
+  term_labels = term_labels
+)
 ```
 
 \clearpage
