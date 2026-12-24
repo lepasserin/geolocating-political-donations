@@ -44,7 +44,7 @@ supp:
 
         - ROHAN: Review the "Regression Models", "Results", and "Discussion" sections for accuracy, internal consistency, wording, etc. These are where most of the changes happened, and the Results and Discussion were heavily reformatted.
 
-        - ROHAN: Update both the last paragraph of the Intro and the Abstract to comment on the new findings from the Candidate model. Should echo the new points of the Discussion. Note that CJPS has an Abstract length limit.
+        - ROHAN: Update both the last paragraph of the Intro and the Abstract to comment on the new findings from the Candidate model. Should echo the new points of the Discussion. Note that CJPS has an Abstract length limit. Just a line or two for either.
 
         - BENEDICT: Draft the full reviewer response.
 
