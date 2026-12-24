@@ -76,13 +76,6 @@ Once these additional datasets have been added, `paper.qmd` may be run (the file
 
 <!--
 
-      - SMALL TODOS:
-        - ROHAN: Reviewer 1 comments fully adressed, and reviewer 2 comments (1), (2), (4) are adressed. If you could finalize their section of the review response.
-        - ROHAN: The Supplement is complete. If you could scan through and make sure that there aren't any glaring issues like formatting errors, or captions that flow off the page or whatever.
-        - ROHAN: Reviewer 2 comment (3). I think there's enough meat to answer this. Please check if you feel that when we bring this up throughout the paper it feels like we are adress in this issue?
-        - LATER: Update Intro and Abstract to fit with the major changes in Results and Discussion (see below).
-        - LATER: CJPS full styleguide. We'll do this at the end.
-
      - TWO MAJOR TODOS:
 
         - Main point of Reviewer 3 + Editor is that I should be discussing / showing WHY donations are occuring.
